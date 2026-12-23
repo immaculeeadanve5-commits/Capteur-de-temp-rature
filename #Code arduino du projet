@@ -1,0 +1,122 @@
+#Code arduino du projet
+#include <rgb_lcd.h>
+#include <OneWire.h> 
+
+
+int DS18S20_Pin=2;  //DS18S20 Signal pin on digital 2
+
+
+//Temperature chip i/o
+OneWire ds(DS18S20_Pin);  //on digital pin 2 
+
+
+void setup(void) {
+     Serial.begin(9600);
+}
+
+void loop(void) {
+     float temperature = getTemp();
+     Serial.print("T=");
+     Serial.println(temperature);
+
+
+    delay(1000); // just here to allow down the output so it is easier to read 
+
+} 
+
+
+float getTemp() {
+  //return the temperaure from one DS18S20 in DEG Celsuis
+
+
+  byte data[12];
+  byte addr[8];
+
+
+  if (!ds.search(addr)) {
+    // no more sensors on chain ,reset search  
+    ds.reset_search();
+    return -1000;
+  }
+
+  if (OneWire::crc8(addr, 7) != addr[7]) {
+    Serial.println( "CRC is not valid!");
+    return -1000;
+  }
+
+  if (addr[0] != 0x28) {
+    Serial.print(" Device is not recognised");
+    return -1000;
+  }
+  ds.reset();
+  ds.select(addr);
+  ds.write(0x44,1); //start conversion, with parasite power on at end
+
+  byte present = ds.reset();
+  ds.select(addr);
+  ds.write(0xBE); // read Scratchpad
+
+
+
+  for (int i = 0; i < 9; i++) { // we need  9 bytes
+     data[i] = ds.read();
+  }
+
+
+  ds.reset_search();
+  byte MSB = data[1];
+  byte LSB = data[0];
+
+  float tempRead = ((MSB << 8) | LSB); //using two's complement 
+  float TemperatureSum = tempRead / 16;
+
+  return TemperatureSum;
+
+
+/*if(temperature>04){
+ digitalWrite(2, HIGH);
+  digitalWrite(3, LOW);
+//  tone(PIN_BUZZER, 440);
+   delay(1000);
+ // noTone(PIN_BUZZER);
+  delay(1000);
+  
+//elsif(temperature < 04) 
+// digitalWrite(2, LOW);
+ // digitalWrite(3, HIGH);
+ // tone(PIN_BUZZER, 440);
+  // delay(1000);
+//  noTone(PIN_BUZZER);
+//  delay(1000);
+
+//else {digitalWrite(2, LOW);
+  //  digitalWrite(3, LOW);
+
+
+rgb_lcd lcd;
+
+
+void setup() 
+lcd.begin(16, 2);
+
+void loop() 
+  float T=5
+
+lcd.setCursor(0, 0);
+lcd.print("temperature");
+
+lcd.setCursor(0, 1);
+lcd.print(T);
+lcd.print("C");
+
+delay(1000); */
+}
+
+
+//delay(500);
+  
+
+
+
+
+  
